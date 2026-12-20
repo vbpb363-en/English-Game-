@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Word Mystery Adventure - AI Edition</title>
+  <title>Basic English Word Quiz - ENGLISH VIKAS SIR</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -18,185 +18,361 @@
     .card {
       width: 100%;
       max-width: 440px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 22px;
-      padding: 22px;
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 24px 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
     .badge {
       display: inline-block;
       background: linear-gradient(90deg, #f59e0b, #ef4444);
-      padding: 6px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 0.85rem;
-      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+      margin-bottom: 16px;
     }
     .meta {
       display: flex;
       justify-content: space-between;
       font-size: 0.95rem;
-      opacity: 0.9;
-      margin-bottom: 14px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.3s ease;
     }
     .question-box {
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.35);
       border-left: 4px solid #38bdf8;
-      border-radius: 14px;
-      padding: 14px;
-      line-height: 1.5;
-      margin-bottom: 16px;
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .word {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .prompt {
+      font-size: 1.05rem;
+      color: #e2e8f0;
     }
     .options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
     button.opt {
-      background: rgba(255, 255, 255, 0.15);
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.25);
       color: #fff;
-      padding: 13px 10px;
+      padding: 14px;
       border-radius: 14px;
-      font-size: 0.95rem;
+      font-size: 1.1rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease;
     }
-    button.opt:hover { background: rgba(255, 255, 255, 0.25); }
-    .status {
+    button.opt:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+    button.opt:active:not(:disabled) { transform: scale(0.98); }
+    button.opt.correct { background: #16a34a !important; border-color: #4ade80 !important; }
+    button.opt.wrong { background: #dc2626 !important; border-color: #f87171 !important; }
+    .feedback {
+      min-height: 28px;
       margin-top: 14px;
-      min-height: 44px;
-      font-size: 0.9rem;
-      line-height: 1.4;
-      color: #fde68a;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
     }
     .next-btn {
       margin-top: 10px;
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: none;
-      border-radius: 12px;
-      background: #22c55e;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #22c55e, #10b981);
       color: #052e16;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
       cursor: pointer;
       display: none;
     }
+    .end-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .end-box h2 { font-size: 1.6rem; color: #fde047; margin-bottom: 10px; }
+    .end-box p { font-size: 1.1rem; margin-bottom: 18px; color: #e2e8f0; }
   </style>
 </head>
 <body>
   <div class="card">
     <div style="text-align:center;">
-      <div class="badge">★ ENGLISH VIKAS SIR • AI QUIZ ★</div>
+      <div class="badge">★ ENGLISH VIKAS SIR ★</div>
     </div>
-    <div class="meta">
-      <span id="roundText">Round: 1</span>
-      <span id="scoreText">Score: 0</span>
+
+    <div id="gameUI">
+      <div class="meta">
+        <span id="qCount">सवाल: 1 / 120</span>
+        <span id="scoreText">Score: 0</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="question-box">
+        <div class="word" id="wordText">I</div>
+        <div class="prompt">को हिंदी में क्या कहते हैं?</div>
+      </div>
+
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">अगला शब्द →</button>
     </div>
-    <div class="question-box" id="questionBox">AI से नया बेसिक शब्द लोड हो रहा है...</div>
-    <div class="options" id="optionsBox"></div>
-    <div class="status" id="statusBox"></div>
-    <button class="next-btn" id="nextBtn" onclick="loadQuestion()">अगला सवाल →</button>
+
+    <div id="endUI" class="end-box" style="display:none;">
+      <h2>शाबाश! क्विज़ पूरा हुआ</h2>
+      <p id="finalScoreText"></p>
+      <button class="next-btn" style="display:block;" onclick="restartGame()">दोबारा खेलें ↻</button>
+    </div>
   </div>
 
   <script>
-    const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"; // टेस्टिंग के लिए; पब्लिक में प्रॉक्सी बेहतर है
-    let round = 1;
-    let score = 0;
-    let currentQ = null;
-    const askedWords = new Set();
+    // [इंग्लिश शब्द, सही हिंदी जवाब, गलत ऑप्शन 1, गलत ऑप्शन 2]
+    const wordBank = [
+      // सर्वनाम और छोटे शब्द
+      ["I", "मैं", "तुम", "मेरी"],
+      ["We", "हम", "वे", "तुम"],
+      ["You", "तुम", "मैं", "उसका"],
+      ["He", "वह", "हम", "मेरा"],
+      ["She", "वह (स्त्री)", "मैं", "तुम"],
+      ["It", "यह", "वे", "कौन"],
+      ["They", "वे", "मैं", "आप"],
+      ["My", "मेरा", "तुम्हारा", "उनका"],
+      ["Our", "हमारा", "मेरा", "उसका"],
+      ["Your", "तुम्हारा", "मेरा", "हमारा"],
+      ["His", "उसका", "मेरी", "तुम"],
+      ["Her", "उसकी", "मेरा", "हम"],
+      ["Me", "मुझे", "वे", "तुम"],
+      ["Us", "हमें", "उन्हें", "इसे"],
+      ["Them", "उन्हें", "हमें", "मुझे"],
+      ["This", "यह", "वह", "कब"],
+      ["That", "वह", "यहाँ", "क्या"],
+      ["Here", "यहाँ", "वहाँ", "कब"],
+      ["There", "वहाँ", "यहाँ", "मैं"],
+      ["What", "क्या", "कौन", "कहाँ"],
+      ["Who", "कौन", "क्या", "क्यों"],
+      ["Where", "कहाँ", "कब", "कैसे"],
+      ["When", "कब", "कहाँ", "क्या"],
+      ["Why", "क्यों", "कैसे", "कौन"],
+      ["How", "कैसे", "क्यों", "कब"],
+      ["Yes", "हाँ", "नहीं", "मत"],
+      ["No", "नहीं", "हाँ", "ठीक"],
+      ["All", "सब", "कुछ", "कम"],
+      ["Some", "कुछ", "सब", "कोई"],
+      ["One", "एक", "दो", "तीन"],
 
-    const fallbackBank = [
-      {
-        question: "बेसिक शब्द 'Decision' का सही हिंदी मतलब क्या है?",
-        options: ["फ़ैसला", "यात्रा", "सवाल", "आदत"],
-        answer: "फ़ैसला",
-        tip: "Decision यानी किसी चीज़ का निर्णय या फ़ैसला।"
-      },
-      {
-        question: "'Borrow' का सही अर्थ चुनें:",
-        options: ["उधार लेना", "वापस करना", "ख़रीदना", "छिपाना"],
-        answer: "उधार लेना",
-        tip: "Borrow का मतलब किसी से अस्थायी रूप से कुछ लेना है।"
-      }
+      // सबसे छोटी क्रियाएँ
+      ["Go", "जाना", "आना", "लेना"],
+      ["Come", "आना", "जाना", "देना"],
+      ["Eat", "खाना", "पीना", "सोना"],
+      ["Drink", "पीना", "खाना", "चलना"],
+      ["Sleep", "सोना", "जागना", "बैठना"],
+      ["Sit", "बैठना", "खड़ा होना", "दौड़ना"],
+      ["Run", "दौड़ना", "चलना", "सोना"],
+      ["Walk", "चलना", "उड़ना", "गिरना"],
+      ["See", "देखना", "सुनना", "बोलना"],
+      ["Hear", "सुनना", "देखना", "लिखना"],
+      ["Say", "कहना", "लेना", "खोना"],
+      ["Read", "पढ़ना", "लिखना", "धोना"],
+      ["Write", "लिखना", "पढ़ना", "काटना"],
+      ["Take", "लेना", "देना", "रखना"],
+      ["Give", "देना", "लेना", "तोड़ना"],
+      ["Open", "खोलना", "बंद करना", "छिपाना"],
+      ["Close", "बंद करना", "खोलना", "लाना"],
+      ["Buy", "खरीदना", "बेचना", "खोना"],
+      ["Sell", "बेचना", "खरीदना", "बचाना"],
+      ["Play", "खेलना", "रोना", "लड़ना"],
+      ["Win", "जीतना", "हारना", "गिरना"],
+      ["Cry", "रोना", "हँसना", "गाना"],
+      ["Laugh", "हँसना", "रोना", "डरना"],
+      ["Help", "मदद करना", "रोकना", "छोड़ना"],
+      ["Stop", "रोकना", "शुरू करना", "जोड़ना"],
+      ["Start", "शुरू करना", "खत्म करना", "तोड़ना"],
+      ["Ask", "पूछना", "जवाब देना", "भूलना"],
+      ["Know", "जानना", "भूलना", "फेंकना"],
+      ["Love", "प्यार", "नफ़रत", "डर"],
+      ["Work", "काम", "आराम", "खेल"],
+
+      // घर, खाना और चीज़ें
+      ["Sun", "सूरज", "चाँद", "तारा"],
+      ["Moon", "चाँद", "बादल", "हवा"],
+      ["Water", "पानी", "आग", "दूध"],
+      ["Milk", "दूध", "तेल", "चाय"],
+      ["Tea", "चाय", "पानी", "नमक"],
+      ["Food", "खाना", "कपड़ा", "घर"],
+      ["Tree", "पेड़", "पत्थर", "नदी"],
+      ["Leaf", "पत्ता", "जड़", "फूल"],
+      ["Bird", "पक्षी", "मछली", "गाय"],
+      ["Dog", "कुत्ता", "बिल्ली", "घोड़ा"],
+      ["Cat", "बिल्ली", "कुत्ता", "शेर"],
+      ["Cow", "गाय", "बकरी", "ऊँट"],
+      ["House", "घर", "सड़क", "स्कूल"],
+      ["Door", "दरवाज़ा", "छत", "दीवार"],
+      ["Bed", "बिस्तर", "कुर्सी", "मेज़"],
+      ["Pen", "कलम", "किताब", "बैग"],
+      ["Book", "किताब", "कप", "जूता"],
+      ["Bag", "बैग", "ताला", "चाबी"],
+      ["Key", "चाबी", "बोतल", "थाली"],
+      ["Car", "कार", "नाव", "ट्रेन"],
+      ["Bus", "बस", "हवाई जहाज़", "साइकिल"],
+      ["Day", "दिन", "रात", "साल"],
+      ["Night", "रात", "सुबह", "महीना"],
+      ["Boy", "लड़का", "लड़की", "माँ"],
+      ["Girl", "लड़की", "पिता", "भाई"],
+      ["Man", "आदमी", "औरत", "बच्चा"],
+      ["Eye", "आँख", "कान", "नाक"],
+      ["Ear", "कान", "हाथ", "पैर"],
+      ["Hand", "हाथ", "सिर", "होंठ"],
+      ["Money", "पैसा", "समय", "नाम"],
+
+      // छोटे गुण और रंग
+      ["Good", "अच्छा", "बुरा", "गंदा"],
+      ["Bad", "बुरा", "अच्छा", "नया"],
+      ["Big", "बड़ा", "छोटा", "पतला"],
+      ["Small", "छोटा", "बड़ा", "भारी"],
+      ["Hot", "गरम", "ठंडा", "गीला"],
+      ["Cold", "ठंडा", "गरम", "सूखा"],
+      ["New", "नया", "पुराना", "कम"],
+      ["Old", "पुराना", "नया", "तेज़"],
+      ["Fast", "तेज़", "धीमा", "खाली"],
+      ["Slow", "धीमा", "तेज़", "भरा"],
+      ["Clean", "साफ़", "गंदा", "भारी"],
+      ["Rich", "अमीर", "ग़रीब", "छोटा"],
+      ["Poor", "ग़रीब", "अमीर", "लंबा"],
+      ["Happy", "खुश", "उदास", "बीमार"],
+      ["Sad", "उदास", "खुश", "ताज़ा"],
+      ["Red", "लाल", "नीला", "हरा"],
+      ["Blue", "नीला", "पीला", "काला"],
+      ["Green", "हरा", "सफ़ेद", "लाल"],
+      ["Black", "काला", "सफ़ेद", "गुलाबी"],
+      ["White", "सफ़ेद", "काला", "भूरा"],
+      ["Up", "ऊपर", "नीचे", "बाहर"],
+      ["Down", "नीचे", "ऊपर", "अंदर"],
+      ["In", "अंदर", "बाहर", "दूर"],
+      ["Out", "बाहर", "अंदर", "पास"],
+      ["Near", "पास", "दूर", "ऊपर"],
+      ["Far", "दूर", "पास", "नीचे"],
+      ["True", "सच", "झूठ", "ग़लत"],
+      ["Easy", "आसान", "कठिन", "भारी"],
+      ["Hard", "कठिन", "आसान", "हल्का"],
+      ["Dirty", "गंदा", "साफ़", "नया"]
     ];
 
-    async function fetchAIQuestion() {
-      if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
-        return fallbackBank[(round - 1) % fallbackBank.length];
+    let shuffled = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-
-      const avoided = Array.from(askedWords).slice(-20).join(", ");
-      const prompt = `
-        Create ONE beginner-friendly English vocabulary MCQ for a Hindi speaker.
-        Avoid these words: ${avoided || "none"}.
-        Return ONLY valid JSON with keys:
-        {"word":"...","question":"Hindi prompt asking meaning or fill-in-the-blank","options":["...","...","...","..."],"answer":"exact match from options","tip":"short 1-line Hindi explanation"}
-      `;
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        }
-      );
-
-      if (!res.ok) throw new Error("API error");
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      return JSON.parse(rawText);
+      return copy;
     }
 
-    async function loadQuestion() {
-      document.getElementById("nextBtn").style.display = "none";
-      document.getElementById("statusBox").textContent = "";
-      document.getElementById("roundText").textContent = `Round: ${round}`;
-      document.getElementById("questionBox").textContent = "AI नया शब्द तैयार कर रहा है...";
-      document.getElementById("optionsBox").innerHTML = "";
+    function startGame() {
+      shuffled = shuffle(wordBank);
+      currentIndex = 0;
+      score = 0;
+      document.getElementById("gameUI").style.display = "block";
+      document.getElementById("endUI").style.display = "none";
+      loadQuestion();
+    }
 
-      try {
-        currentQ = await fetchAIQuestion();
-      } catch (e) {
-        currentQ = fallbackBank[(round - 1) % fallbackBank.length];
+    function loadQuestion() {
+      if (currentIndex >= shuffled.length) {
+        document.getElementById("gameUI").style.display = "none";
+        document.getElementById("endUI").style.display = "block";
+        document.getElementById("finalScoreText").textContent =
+          `आपका कुल स्कोर: ${score} / ${shuffled.length * 10}`;
+        return;
       }
 
-      if (currentQ.word) askedWords.add(currentQ.word.toLowerCase());
-      document.getElementById("questionBox").textContent = currentQ.question;
+      const [word, correct, wrong1, wrong2] = shuffled[currentIndex];
+      const options = shuffle([correct, wrong1, wrong2]);
+
+      document.getElementById("qCount").textContent = `सवाल: ${currentIndex + 1} / ${shuffled.length}`;
+      document.getElementById("scoreText").textContent = `Score: ${score}`;
+      document.getElementById("progressBar").style.width = `${(currentIndex / shuffled.length) * 100}%`;
+      document.getElementById("wordText").textContent = word;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
 
       const optionsBox = document.getElementById("optionsBox");
-      currentQ.options.forEach((opt) => {
+      optionsBox.innerHTML = "";
+
+      options.forEach((opt) => {
         const btn = document.createElement("button");
         btn.className = "opt";
         btn.textContent = opt;
-        btn.onclick = () => checkAnswer(opt, btn);
+        btn.onclick = () => checkAnswer(btn, opt, correct);
         optionsBox.appendChild(btn);
       });
     }
 
-    function checkAnswer(selected, btn) {
+    function checkAnswer(clickedBtn, selected, correct) {
       const buttons = document.querySelectorAll("button.opt");
-      buttons.forEach((b) => (b.disabled = true));
+      buttons.forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === correct) b.classList.add("correct");
+      });
 
-      if (selected === currentQ.answer) {
+      const fb = document.getElementById("feedback");
+      if (selected === correct) {
         score += 10;
-        btn.style.background = "#16a34a";
-        document.getElementById("statusBox").textContent = `सही! ${currentQ.tip || ""}`;
+        fb.textContent = "✅ सही जवाब! +10";
+        fb.style.color = "#4ade80";
       } else {
-        btn.style.background = "#dc2626";
-        document.getElementById("statusBox").textContent = `गलत — सही जवाब: ${currentQ.answer}. ${currentQ.tip || ""}`;
+        clickedBtn.classList.add("wrong");
+        fb.textContent = `❌ गलत — सही जवाब: ${correct}`;
+        fb.style.color = "#f87171";
       }
 
       document.getElementById("scoreText").textContent = `Score: ${score}`;
-      round += 1;
       document.getElementById("nextBtn").style.display = "block";
     }
 
-    loadQuestion();
+    function nextQuestion() {
+      currentIndex++;
+      loadQuestion();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    startGame();
   </script>
 </body>
 </html>
