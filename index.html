@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Mystery Adventure - English Vikas Sir</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b, #311042);
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+            padding: 16px 0;
+        }
+
+        /* पीछे का शानदार एनिमेटेड बैकग्राउंड और वॉटरमार्क लोगो */
+        .bg-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(236,72,153,0.3) 0%, rgba(0,0,0,0) 70%);
+            top: -100px;
+            left: -100px;
+            animation: float 8s infinite alternate;
+            pointer-events: none;
+        }
+        .bg-glow-2 {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,0.3) 0%, rgba(0,0,0,0) 70%);
+            bottom: -150px;
+            right: -100px;
+            animation: float 10s infinite alternate-reverse;
+            pointer-events: none;
+        }
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        .watermark-logo {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 4rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .scene-art {
+            font-size: 4rem;
+            margin: 10px 0;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.4));
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .story-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button.opt-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button.opt-btn:hover {
+            background: #38bdf8;
+            color: #0f172a;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .action-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+    <div class="watermark-logo">ENGLISH VIKAS SIR</div>
+
+    <div class="game-container" id="app">
+        <div class="brand-badge">★ ENGLISH VIKAS SIR ★</div>
+        <div class="stats">
+            <span id="level-txt">Level: 1/8</span>
+            <span id="score-txt">Score: 0</span>
+        </div>
+        <div class="scene-art" id="scene-icon">🚪</div>
+        <div class="story-box" id="story-text">लोड हो रहा है...</div>
+        <div class="options-grid" id="options"></div>
+    </div>
+
+    <script>
+        const levels = [
+            { icon: "🙋‍♂️", story: "दरवाजे पर गार्ड पूछता है: 'अंदर कौन है?' आपको कहना है 'मैं' — इंग्लिश में क्या चुनेंगे?", opts: ["I (मैं)", "You (तुम)", "We (हम)", "He (वह)"], ans: 0 },
+            { icon: "🎁", story: "अंदर एक जादुई बक्सा है जिस पर लिखा है: 'यह ____ लिए है' (मेरे लिए)। सही शब्द चुनें:", opts: ["My", "Me (मुझे/मेरे)", "They", "It"], ans: 1 },
+            { icon: "🔑", story: "बक्से से एक सुनहरी चाबी निकली! आपको कहना है 'यह मेरी चाबी है' (My Key):", opts: ["Your", "His", "My (मेरी)", "Our"], ans: 2 },
+            { icon: "🍎", story: "आगे चलने पर आपको बहुत भूख लगी है। सामने एक टेबल पर 'भोजन' रखा है, इसे क्या कहते हैं?", opts: ["Water", "Food (भोजन)", "Sleep", "Walk"], ans: 1 },
+            { icon: "🤖", story: "एक रोबोट रास्ता रोककर पूछता है: 'क्या तुम आगे जाना चाहते हो?' आप 'हाँ' कैसे कहेंगे?", opts: ["No (नहीं)", "Stop (रुको)", "Yes (हाँ)", "Who (कौन)"], ans: 2 },
+            { icon: "💧", story: "रेगिस्तान पार करते समय आपको प्यास लगी है। 'पानी' के लिए सही शब्द चुनें:", opts: ["Fire", "Water (पानी)", "Air", "Stone"], ans: 1 },
+            { icon: "🤝", story: "अंतिम दरवाजे पर एक मित्र मिलता है। 'मित्र' को इंग्लिश में क्या कहते हैं?", opts: ["Enemy", "Stranger", "Friend (मित्र)", "Teacher"], ans: 2 },
+            { icon: "🏆", story: "खजाना मिल गया! 'धन्यवाद' बोलकर गेम जीतें:", opts: ["Sorry", "Please", "Welcome", "Thank You (धन्यवाद)"], ans: 3 }
+        ];
+
+        let current = 0;
+        let score = 0;
+
+        function loadLevel() {
+            if (current >= levels.length) {
+                document.getElementById('app').innerHTML = `
+                    <div class="brand-badge">★ ENGLISH VIKAS SIR ★</div>
+                    <div class="scene-art">👑</div>
+                    <h2>शानदार! आपने मिशन पूरा किया!</h2>
+                    <p style="margin: 15px 0; font-size: 1.2rem;">आपका कुल स्कोर: <b>${score} / ${levels.length * 10}</b></p>
+                    <button class="action-btn" onclick="shareGame()">📲 दोस्तों को लिंक व स्कोर भेजें</button>
+                    <button class="action-btn" style="background:#3b82f6; margin-top:10px;" onclick="location.reload()">🔄 फिर से खेलें</button>
+                `;
+                return;
+            }
+            const q = levels[current];
+            document.getElementById('level-txt').innerText = `Level: ${current + 1}/${levels.length}`;
+            document.getElementById('score-txt').innerText = `Score: ${score}`;
+            document.getElementById('scene-icon').innerText = q.icon;
+            document.getElementById('story-text').innerText = q.story;
+            
+            const optsDiv = document.getElementById('options');
+            optsDiv.innerHTML = '';
+            q.opts.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAns(idx, btn);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAns(idx, btn) {
+            if (idx === levels[current].ans) {
+                btn.style.background = '#10b981';
+                score += 10;
+                setTimeout(() => { current++; loadLevel(); }, 500);
+            } else {
+                btn.style.background = '#ef4444';
+                btn.innerText = '❌ फिर सोचें';
+            }
+        }
+
+        function shareGame() {
+            const text = `मैंने English Vikas Sir के Word Mystery गेम में ${score} पॉइंट्स बनाए! आप भी खेलें: ${window.location.href}`;
+            navigator.clipboard.writeText(text);
+            alert('आपका स्कोर और गेम लिंक कॉपी हो गया है! अब WhatsApp पर पेस्ट करके भेजें।');
+        }
+
+        loadLevel();
+    </script>
+</body>
+</html>
